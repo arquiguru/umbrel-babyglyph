@@ -1,0 +1,50 @@
+manifestVersion: 1
+id: babyglyph
+name: Babyglyph
+tagline: High-contrast floating glyphs for baby visual stimulation
+category: media
+version: "1.2.0"
+port: 8101
+icon: https://raw.githubusercontent.com/arquiguru/umbrel-babyglyph/main/babyglyph/icon.svg
+description: >-
+  Babyglyph is a full-screen, zero-UI visual-stimulation canvas for infants
+  0-6 months. High-contrast monochrome glyphs (animals, food, faces and classic
+  stimulation patterns) drift, rotate, and respond to touch on a pure-black,
+  OLED-safe background, like a living mobile or a science-museum exhibit.
+
+
+  Three developmental stages cover the whole 0-6 month arc: add ?stage=1 to the
+  URL for newborns (few, huge, slow patterns and faces), the default for 2-4
+  months, or ?stage=3 for older babies (denser scenes). Scene rotations are
+  sometimes themed, sometimes settle into orbit / parade / mirror formations,
+  and every few rotations a single large glyph sweeps slowly across the screen
+  for visual-tracking practice.
+
+
+  It is a self-contained static web app served by Caddy. There is no login, no
+  account, no tracking, and no ads. Open the app on a TV or tablet browser and
+  tap once to enter full screen. It auto-pauses to black after 10 minutes idle;
+  tap to wake.
+
+
+  Note: Google's Noto Emoji font loads from the internet on first use, then
+  caches; without it the app falls back to built-in geometric shapes. Input is
+  touch and keyboard only.
+developer: arquiguru
+website: https://github.com/arquiguru
+repo: https://github.com/arquiguru/umbrel-babyglyph
+support: https://github.com/arquiguru/umbrel-babyglyph/issues
+submitter: arquiguru
+submission: ""
+dependencies: []
+releaseNotes: >-
+  v1.2 covers the full 0-6 month developmental arc: a new faces glyph group
+  (the strongest visual preference in young infants), six classic stimulation
+  patterns (checkerboard, stripes, arcs, spiral, polka grid, diamond) as
+  first-class content, three developmental stages selectable via ?stage=1|2|3,
+  smooth-pursuit tracking interludes, orbit / parade / mirror formations, and
+  themed scene rotations. The physics engine is now built in (the Matter.js
+  CDN dependency is gone), and the app works offline after first load via a
+  service worker.
+path: ""
+defaultPassword: ""

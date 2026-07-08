@@ -1,0 +1,26 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: babyglyph_server_1
+      APP_PORT: 80
+      # Login-free kiosk app for a TV / tablet browser that cannot pass the
+      # Umbrel SSO. Whitelist everything so the auth proxy never blocks it.
+      PROXY_AUTH_WHITELIST: "/*"
+
+  server:
+    # Stock Caddy, pinned by digest (multi-arch index: amd64 + arm64).
+    # Re-pin on a version bump with:
+    #   docker buildx imagetools inspect caddy:2-alpine
+    image: caddy:2-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648
+    restart: on-failure
+    stop_grace_period: 30s
+    # Serve the seeded static files from /srv. This is the same file-server
+    # command the original Portainer deployment used, so behaviour matches.
+    command: caddy file-server --root /srv --listen :80
+    volumes:
+      # Content (index.html + icon.svg) is bundled in this store repo under
+      # ./content and seeded into the app data dir by the pre-start hook, then
+      # mounted read-only into /srv. Seeding on every start is exactly what the
+      # old DinD setup lacked, which is why it reverted to Caddy's default page
+      # whenever the container was recreated.
+      - ${APP_DATA_DIR}/data/site:/srv:ro

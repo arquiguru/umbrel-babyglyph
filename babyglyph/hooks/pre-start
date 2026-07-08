@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Babyglyph ships its content (index.html, sw.js, manifest.webmanifest,
+# icon.svg) INSIDE this store repo under ./content. Umbrel bind-mounts from the
+# app data dir, not from the store folder, so this hook seeds
+# ${APP_DATA_DIR}/data/site before the container starts.
+#
+# IMPORTANT (learned on the 1.0.0 -> 1.2.0 update): umbreld's app *update*
+# refreshes umbrel-app.yml / docker-compose.yml / hooks in app-data but does
+# NOT copy custom dirs like content/ — so seeding from the app-data copy
+# serves stale content after an update. We therefore seed from the STORE
+# checkout (always fresh after a store pull) and only fall back to the
+# app-data bundled copy if the store folder can't be found.
+APP_DIR="$(readlink -f "$(dirname "${BASH_SOURCE[0]}")/..")"
+SITE_DIR="${APP_DIR}/data/site"
+
+SRC="${APP_DIR}/content"
+for store_content in "${APP_DIR}/../../app-stores/"*"/$(basename "${APP_DIR}")/content"; do
+  if [[ -f "${store_content}/index.html" ]]; then
+    SRC="${store_content}"
+    break
+  fi
+done
+
+mkdir -p "${SITE_DIR}"
+for f in index.html sw.js manifest.webmanifest icon.svg; do
+  if [[ -f "${SRC}/${f}" ]]; then
+    cp -f "${SRC}/${f}" "${SITE_DIR}/${f}"
+    chmod 0644 "${SITE_DIR}/${f}"
+  fi
+done
+
+# The app is broken without the page itself — fail loudly in that case.
+[[ -f "${SITE_DIR}/index.html" ]]
