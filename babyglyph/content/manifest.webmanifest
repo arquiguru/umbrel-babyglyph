@@ -1,9 +1,8 @@
 {
   "name": "Babyglyph",
   "short_name": "Babyglyph",
-  "description": "High-contrast visual stimulation canvas for infants 0–6 months.",
+  "description": "A living high-contrast mobile for infants 0-6 months.",
   "start_url": "./",
-  "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
   "background_color": "#000000",

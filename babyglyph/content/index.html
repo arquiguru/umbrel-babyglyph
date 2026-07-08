@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="description" content="High-contrast visual stimulation canvas for infants 0–6 months.">
+<meta name="description" content="Babyglyph — a living high-contrast mobile for infants 0–6 months.">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,7 +33,7 @@
     background: #000;
     overflow: hidden;
     cursor: pointer;
-    /* Waking is fast; pausing overrides this with a slow 3 s fade below. */
+    /* Waking is fast; pausing overrides with a slow 3 s fade below. */
     transition: opacity 450ms ease;
   }
   #stage.paused {
@@ -43,19 +43,14 @@
   }
   #stage.chrome-hidden { cursor: none; }
 
-  #c {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    display: block;
-  }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-  /* ---- boot loading ring (only becomes visible if loading takes >450 ms,
-         so a warm cached start never flashes it) ---- */
+  /* ---- boot ring (visible only if loading takes > 450 ms) ---- */
   #boot {
     position: fixed; inset: 0;
     display: grid; place-items: center;
     background: #000;
-    z-index: 20;
+    z-index: 40;
     pointer-events: none;
     transition: opacity 700ms ease;
   }
@@ -73,7 +68,7 @@
     100% { transform: scale(1.25); opacity: 0; }
   }
 
-  /* ---- ripple from tap ---- */
+  /* ---- tap ripple ---- */
   .ripple {
     position: absolute;
     border-radius: 50%;
@@ -87,10 +82,16 @@
     0%   { transform: translate(-50%, -50%) scale(0); opacity: 1; }
     100% { transform: translate(-50%, -50%) scale(8); opacity: 0; }
   }
+  /* reduced motion: fade-only ripple, no scale sweep */
+  #stage.rm .ripple { animation-name: rippleFade; transform: translate(-50%, -50%) scale(3); }
+  @keyframes rippleFade {
+    0%   { opacity: 0.8; }
+    100% { opacity: 0; }
+  }
 
-  /* ---- mode pills (parent affordance — OLED-safe: hidden by default,
-         briefly revealed on input, then fade fully out) ---- */
-  .pill-wrap {
+  /* ---- chrome: mode pills + parent button (OLED-safe: hidden by default,
+         revealed briefly on input) ---- */
+  #chrome {
     position: fixed;
     bottom: max(24px, env(safe-area-inset-bottom));
     right: max(24px, env(safe-area-inset-right));
@@ -101,10 +102,7 @@
     pointer-events: none;
     transition: opacity 600ms ease;
   }
-  .pill-wrap.visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  #chrome.visible { opacity: 1; pointer-events: auto; }
 
   .pill {
     font: 700 11px/1 system-ui, -apple-system, sans-serif;
@@ -124,8 +122,114 @@
   .pill:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .pill.active { background: #fff; color: #000; }
 
-  /* No persistent resume hint — paused screen stays fully black to protect
-     OLED. Any tap or key wakes it. */
+  /* ---- toast ---- */
+  #toast {
+    position: fixed;
+    top: max(24px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    font: 700 11px/1.4 system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    padding: 10px 18px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #000;
+    color: #fff;
+    z-index: 35;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+    max-width: 90vw;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; }
+
+  /* ---- overlays (parent panel + help) ---- */
+  .overlay {
+    position: fixed; inset: 0;
+    display: none;
+    place-items: center;
+    background: rgba(0,0,0,0.55);
+    z-index: 30;
+  }
+  .overlay.open { display: grid; animation: ovIn 220ms ease; }
+  @keyframes ovIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .card {
+    background: #000;
+    border: 3px solid #fff;
+    border-radius: 24px;
+    padding: 22px;
+    width: min(440px, calc(100vw - 40px));
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    color: #fff;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font: 800 13px/1 system-ui, sans-serif;
+    letter-spacing: 0.14em;
+    margin-bottom: 16px;
+  }
+  .xbtn {
+    border: 2px solid #fff; background: #000; color: #fff;
+    width: 30px; height: 30px; border-radius: 50%;
+    font: 700 13px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .xbtn:hover { background: #fff; color: #000; }
+
+  .field { margin-bottom: 14px; }
+  .field > label {
+    display: block;
+    font: 700 10px/1 system-ui, sans-serif;
+    letter-spacing: 0.14em;
+    color: #999;
+    margin-bottom: 7px;
+  }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    font: 700 10px/1 system-ui, sans-serif;
+    letter-spacing: 0.06em;
+    padding: 8px 11px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #000; color: #fff;
+    cursor: pointer;
+  }
+  .seg button.on { background: #fff; color: #000; }
+
+  .row { display: flex; gap: 8px; margin: 18px 0 12px; }
+  .action {
+    flex: 1;
+    font: 700 11px/1.2 system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    padding: 12px 10px;
+    border: 3px solid #fff;
+    border-radius: 14px;
+    background: #000; color: #fff;
+    cursor: pointer;
+  }
+  .action:hover { background: #fff; color: #000; }
+
+  .note {
+    font: 400 11px/1.6 system-ui, sans-serif;
+    color: #999;
+  }
+
+  .keys { width: 100%; border-collapse: collapse; }
+  .keys td {
+    font: 400 12px/1.5 system-ui, sans-serif;
+    padding: 5px 0;
+    vertical-align: top;
+  }
+  .keys td:first-child {
+    font-weight: 700;
+    white-space: nowrap;
+    padding-right: 16px;
+    color: #fff;
+  }
+  .keys td:last-child { color: #bbb; }
 </style>
 </head>
 <body>
@@ -136,38 +240,133 @@
 
 <div id="boot" aria-hidden="true"><div class="boot-ring"></div></div>
 
-<div class="pill-wrap" id="pills" aria-label="Mode selector">
+<div id="chrome" aria-label="Controls">
   <button class="pill" data-mode="calm">Calm</button>
   <button class="pill active" data-mode="float">Float</button>
   <button class="pill" data-mode="lively">Lively</button>
+  <button class="pill" id="gearBtn" aria-label="Parent settings">&bull;&bull;&bull;</button>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div class="overlay" id="panel">
+  <div class="card" role="dialog" aria-label="Parent settings">
+    <div class="card-head"><span>PARENT SETTINGS</span><button class="xbtn" id="panelX" aria-label="Close">&#10005;</button></div>
+    <div class="field"><label>ENERGY</label>
+      <div class="seg" data-k="mode">
+        <button data-v="calm">CALM</button>
+        <button data-v="float">FLOAT</button>
+        <button data-v="lively">LIVELY</button>
+      </div>
+    </div>
+    <div class="field"><label>STAGE</label>
+      <div class="seg" data-k="stage">
+        <button data-v="1">1 &middot; 0&ndash;2 MO</button>
+        <button data-v="2">2 &middot; 2&ndash;4 MO</button>
+        <button data-v="3">3 &middot; 4&ndash;6 MO</button>
+      </div>
+    </div>
+    <div class="field"><label>SCENES</label>
+      <div class="seg" data-k="set">
+        <button data-v="">ALL</button>
+        <button data-v="animals">ANIMALS</button>
+        <button data-v="food">FOOD</button>
+        <button data-v="faces">FACES</button>
+        <button data-v="patterns">PATTERNS</button>
+      </div>
+    </div>
+    <div class="field"><label>SESSION TIMER</label>
+      <div class="seg" data-k="session">
+        <button data-v="">OFF</button>
+        <button data-v="15">15 MIN</button>
+        <button data-v="30">30 MIN</button>
+        <button data-v="60">60 MIN</button>
+      </div>
+    </div>
+    <div class="field"><label>NIGHT DIM</label>
+      <div class="seg" data-k="dim">
+        <button data-v="">OFF</button>
+        <button data-v="1">ON</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="action" id="copyBtn">COPY SETUP LINK</button>
+      <button class="action" id="lockBtn">CHILD LOCK</button>
+    </div>
+    <p class="note">Everything lives in the link &mdash; nothing is stored on this
+    device. Child lock hides all controls; hold the top-left corner for
+    5&nbsp;seconds to unlock. Press H anytime for the key reference.</p>
+  </div>
+</div>
+
+<div class="overlay" id="help">
+  <div class="card" role="dialog" aria-label="Keys">
+    <div class="card-head"><span>KEYS</span><button class="xbtn" id="helpX" aria-label="Close">&#10005;</button></div>
+    <table class="keys">
+      <tr><td>1 / 2 / 3</td><td>calm / float / lively</td></tr>
+      <tr><td>Space or M</td><td>next mode</td></tr>
+      <tr><td>R</td><td>fresh scene</td></tr>
+      <tr><td>Enter</td><td>tap at centre (remote OK)</td></tr>
+      <tr><td>Arrows</td><td>gentle nudge</td></tr>
+      <tr><td>P</td><td>parent settings</td></tr>
+      <tr><td>H</td><td>this card</td></tr>
+      <tr><td>Hold corner</td><td>top-left ~1 s cycles modes; 5 s lifts child lock</td></tr>
+    </table>
+  </div>
 </div>
 
 <script>
 'use strict';
 
 /* =========================================================
-   BABYGLYPH  (v1.2)
+   BABYGLYPH  (v2.0)
    ---------------------------------------------------------
    Full-screen, zero-UI infant-stimulation canvas.
-   - Bespoke circle physics — zero JS dependencies, works
-     fully offline (First Principles §6, reason documented)
-   - Monochrome Noto Emoji glyphs on OLED black; geometric
-     high-contrast fallback shapes if the font can't load
-   - Content groups: animals, food, faces, patterns. Scene
-     rotation is sometimes themed (one coherent group),
-     sometimes a formation (orbit / parade / mirror), and
-     every few rotations a pursuit interlude — one large
-     glyph sweeping slowly across for tracking practice
-   - Developmental stages via ?stage=1|2|3 (zero-UI config)
-   - OLED-safe: perpetual motion + auto-hide chrome + 10-min
-     fade-to-black (render loop stops while paused)
-   - Screen Wake Lock while playing, released on auto-pause
-   - To add a new shape: type its emoji into GROUPS below.
+   Everything the incumbent does, plus: parent panel (URL
+   editor, no storage), hard session limit with wind-down,
+   child lock with corner unlock, night dim, reduced-motion
+   respect, adaptive density guard, and a debug/test API.
+   Zero JS dependencies. See SPEC.md.
    ========================================================= */
 
-/* Monochrome Noto Emoji only, grouped so themed rotations can show one
-   coherent set (all animals, all faces…). Adding a glyph is still just
-   typing it into a group (First Principles §7). */
+/* ---- early error capture (test/debug affordance) ---- */
+const errors = [];
+window.addEventListener('error', (e) => { errors.push(String(e.message || e)); });
+window.addEventListener('unhandledrejection', (e) => { errors.push('rejection: ' + String(e.reason)); });
+
+/* =========================================================
+   CONFIG — the URL is the only configuration channel.
+   Every param validated; anything invalid silently ignored.
+   ========================================================= */
+const Q = new URLSearchParams(location.search);
+const CONFIG = (() => {
+  const stage = ['1', '2', '3'].includes(Q.get('stage')) ? +Q.get('stage') : 2;
+  const mode = ['calm', 'float', 'lively'].includes(Q.get('mode')) ? Q.get('mode') : null;
+  const sRaw = parseFloat(Q.get('session'));
+  const session = Number.isFinite(sRaw) && sRaw > 0 && sRaw <= 120 ? sRaw : null;
+  const set = ['animals', 'food', 'faces', 'patterns'].includes(Q.get('set')) ? Q.get('set') : null;
+  let rm = Q.get('rm') === '1';
+  try { rm = rm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+  return {
+    stage, mode, session, set, rm,
+    dim: Q.get('dim') === '1',
+    lock: Q.get('lock') === '1',
+    nofs: Q.get('nofs') === '1',
+    nofont: Q.get('nofont') === '1',
+  };
+})();
+
+/* live state seeded from CONFIG (mutable only via explicit parent action) */
+let STAGE = CONFIG.stage;
+let LOCKED = CONFIG.lock;
+let SETFILTER = CONFIG.set;
+let DIM = CONFIG.dim;
+let sessionMin = CONFIG.session;
+
+/* =========================================================
+   CONTENT — monochrome Noto Emoji groups. Adding a glyph is
+   typing it into a group.
+   ========================================================= */
 const GROUPS = {
   animals: [
     '🐱', '🐶', '🐭', '🐰', '🐻', '🐼', '🐯', '🦁', '🐮', '🐷',
@@ -182,8 +381,7 @@ const GROUPS = {
     '🍦', '🍩', '🍪', '🍰', '🎂', '🧁', '🍫', '🍭', '🥛', '🍼',
     '☕', '🍵',
   ],
-  /* Face-like stimuli are the strongest visual preference in young
-     infants — the highest-value content group in the app. */
+  /* Face-like stimuli are the strongest visual preference in young infants. */
   faces: [
     '😀', '😃', '😄', '😁', '😆', '🙂', '😊', '😉', '😋', '😌',
     '😴', '😮', '🙃', '😗',
@@ -191,10 +389,8 @@ const GROUPS = {
 };
 const CHARS = [...GROUPS.animals, ...GROUPS.food, ...GROUPS.faces];
 
-/* Mode configs. All three ship in v1.1 (Color was dropped — it conflicted
-   with First Principles §4, monochrome only).
-   minSpeed/minOmega enforce a perpetual-motion floor every frame —
-   no shape ever sits still long enough to risk OLED burn-in. */
+/* Mode energy configs. minSpeed/minOmega are the OLED perpetual-motion
+   floor, enforced every frame. */
 const MODES = {
   calm:   { count: 14, speed: 0.5, rotSpeed: 0.5, restitution: 0.7,  minSpeed: 0.28, minOmega: 0.002  },
   float:  { count: 28, speed: 0.9, rotSpeed: 1.0, restitution: 0.85, minSpeed: 0.45, minOmega: 0.0035 },
@@ -202,45 +398,37 @@ const MODES = {
 };
 const MODE_ORDER = ['calm', 'float', 'lively'];
 
-/* Developmental stage — complexity ladder orthogonal to the energy modes.
-   Configured by URL parameter, the principles-safe config channel: zero UI
-   on canvas (§2), zero storage (§8), bookmarkable per stage.
-     ?stage=1  (0–2 mo)  patterns + simplest faces, few, huge, slow
-     ?stage=2  (2–4 mo)  the classic mix — default
-     ?stage=3  (4–6 mo)  full library, denser scenes
-   Anything else falls back silently to stage 2, and the stage never
-   changes at runtime (no accidental jumps mid-session). */
-const STAGE = (() => {
-  const s = new URLSearchParams(location.search).get('stage');
-  return s === '1' ? 1 : s === '3' ? 3 : 2;
-})();
-
-/* Stage-adjusted view of a mode: stage 1 caps energy at Calm levels and
-   population at 8 (immature vision needs few, large, slow targets);
-   stage 3 allows +25 % density. */
+/* Stage- and preference-adjusted view of a mode:
+   - stage 1 caps energy at Calm and population at 8 (immature vision
+     wants few, large, slow targets); stage 3 allows +25 % density
+   - reduced motion halves the perpetual-motion floors */
 function modeCfg(name = modeKey) {
-  const m = MODES[name];
+  const m = { ...MODES[name] };
   if (STAGE === 1) {
-    const calm = MODES.calm;
-    return {
-      ...m,
-      count:    Math.min(8, m.count),
-      speed:    Math.min(m.speed, calm.speed),
-      rotSpeed: Math.min(m.rotSpeed, calm.rotSpeed),
-      minSpeed: Math.min(m.minSpeed, calm.minSpeed),
-      minOmega: Math.min(m.minOmega, calm.minOmega),
-    };
+    const c = MODES.calm;
+    m.count    = Math.min(8, m.count);
+    m.speed    = Math.min(m.speed, c.speed);
+    m.rotSpeed = Math.min(m.rotSpeed, c.rotSpeed);
+    m.minSpeed = Math.min(m.minSpeed, c.minSpeed);
+    m.minOmega = Math.min(m.minOmega, c.minOmega);
+  } else if (STAGE === 3) {
+    m.count = Math.round(m.count * 1.25);
   }
-  if (STAGE === 3) return { ...m, count: Math.round(m.count * 1.25) };
+  if (CONFIG.rm) { m.minSpeed *= 0.5; m.minOmega *= 0.5; }
   return m;
 }
 
-const AUTO_PAUSE_MS       = 10 * 60 * 1000;  // 10 min idle → fade to black
-const PAUSE_FADE_MS       = 3000;            // matches #stage.paused CSS
-const SCENE_REFRESH_MIN_MS = 60 * 1000;      // every 60–90 s the glyph set
-const SCENE_REFRESH_MAX_MS = 90 * 1000;      //   gently rotates
-const LIFE_IN_MS  = 900;                     // glyph fade/scale-in
-const LIFE_OUT_MS = 1400;                    // glyph fade/scale-out
+const AUTO_PAUSE_MS        = 10 * 60 * 1000;  // idle → fade to black
+const PAUSE_FADE_MS        = 3000;            // matches #stage.paused CSS
+const SCENE_REFRESH_MIN_MS = 60 * 1000;
+const SCENE_REFRESH_MAX_MS = 90 * 1000;
+const LIFE_IN_MS   = 900;
+const LIFE_OUT_MS  = 1400;
+const WIND_MAX_MS  = 60 * 1000;   // session wind-down window
+const WAKE_HOLD_MS = 2000;        // deliberate hold to wake a session pause
+const CORNER_HOLD_MS  = 900;      // top-left hold → cycle modes
+const UNLOCK_HOLD_MS  = 5000;     // top-left hold → lift child lock
+const DIM_ALPHA = 0.65;           // night-dim glyph intensity
 
 const TAU = Math.PI * 2;
 
@@ -248,21 +436,25 @@ const TAU = Math.PI * 2;
 function rand(a, b) { return a + Math.random() * (b - a); }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function clampNum(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+function shuffled(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 /* =========================================================
-   GLYPH RASTERIZATION
-   Each glyph is rasterized once to an offscreen canvas and
-   cached; the render loop only drawImages. If the Noto Emoji
-   webfont never loads (first visit offline), we fall back to
-   built-in geometric high-contrast shapes instead of color
-   system emoji, which would break monochrome + contrast.
+   GLYPH RASTERIZATION — once to an offscreen canvas, then
+   the loop only drawImages. Geometric drawers double as the
+   pattern content group and the font-failure fallback.
    ========================================================= */
 const GLYPH_PX = 320;
 const GLYPH_CACHE_CAP = 60;
 const glyphCache = new Map();
 let usingFallback = false;
 
-/* Punch a hole in what's been drawn so far (rings, crescents). */
 function punch(c, draw) {
   c.globalCompositeOperation = 'destination-out';
   draw();
@@ -344,9 +536,8 @@ const SHAPE_DRAWERS = {
       c.stroke();
     }
   },
-  /* ---- classic infant-stimulation patterns (first-class content, not
-     just font fallback). Feature widths ≥ 8 % of glyph size so they stay
-     readable from 8–12 feet. ---- */
+  /* ---- classic infant-stimulation patterns. Feature widths ≥ 8 % of
+     glyph size so they read from 8–12 feet. ---- */
   checker(c, s) {
     const n = 4, cell = s*0.64/n, o = s*0.18;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++)
@@ -396,22 +587,39 @@ const SHAPE_DRAWERS = {
     c.lineTo(s*0.50, s*0.86); c.lineTo(s*0.16, s*0.50);
     c.closePath(); c.stroke();
   },
+  squares(c, s) {   // concentric squares (new)
+    c.lineWidth = s*0.085;
+    for (let i = 0; i < 3; i++) {
+      const half = s * (0.36 - i * 0.125);
+      c.beginPath();
+      c.rect(s/2 - half, s/2 - half, half*2, half*2);
+      c.stroke();
+    }
+  },
+  waves(c, s) {     // three wavy horizontal lines (new)
+    c.lineWidth = s*0.085;
+    for (let j = 0; j < 3; j++) {
+      const y0 = s * (0.30 + j * 0.20);
+      c.beginPath();
+      for (let x = s*0.14; x <= s*0.86; x += s*0.02) {
+        const y = y0 + Math.sin((x / s) * TAU * 1.5) * s * 0.055;
+        x === s*0.14 ? c.moveTo(x, y) : c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+  },
 };
 const SHAPE_KEYS = Object.keys(SHAPE_DRAWERS);
 
-/* The pattern content group: the boldest shapes, mixed into normal scenes
-   at the stage's pattern ratio and available as a theme. (The full
-   SHAPE_KEYS set remains the font-failure fallback pool.) */
+/* The pattern content group — boldest shapes, mixed into normal scenes at
+   the stage's pattern ratio and available as a theme / set filter. */
 const PATTERN_KEYS = [
   'bullseye', 'ring', 'checker', 'stripes', 'arcs', 'spiral',
-  'polka', 'diamond', 'star', 'heart', 'flower', 'sun',
+  'polka', 'diamond', 'squares', 'waves', 'star', 'heart', 'flower', 'sun',
 ];
 GROUPS.patterns = PATTERN_KEYS;
 
-/* ---- key picking: stages, pattern ratio, themed scenes ----
-   spawnPool (filled by themed rotations) wins; otherwise pick from the
-   stage's pools at its pattern ratio. Font-failure fallback keeps its
-   old behavior: geometric shapes only. */
+/* ---- content pools: stage ladder + optional set filter ---- */
 const STAGE_POOLS = {
   1: { emoji: ['😀', '🙂', '😊', '😴'], patternRatio: 0.6,
        themes: ['faces', 'patterns'] },
@@ -422,29 +630,30 @@ const STAGE_POOLS = {
 };
 const spawnPool = [];
 
+/* The set filter wins over the stage's content mix; the stage keeps
+   governing density/size/speed. */
+function contentPools() {
+  const sp = STAGE_POOLS[STAGE];
+  if (SETFILTER === 'patterns') return { emoji: [], patternRatio: 1, themes: ['patterns'] };
+  if (SETFILTER) return { emoji: GROUPS[SETFILTER], patternRatio: 0, themes: [SETFILTER] };
+  return sp;
+}
+
 function pickKey() {
   if (spawnPool.length) return spawnPool.shift();
-  if (usingFallback) return pick(SHAPE_KEYS);
-  const sp = STAGE_POOLS[STAGE];
-  return Math.random() < sp.patternRatio ? pick(PATTERN_KEYS) : pick(sp.emoji);
+  if (usingFallback) return pick(SETFILTER === 'patterns' ? PATTERN_KEYS : SHAPE_KEYS);
+  const p = contentPools();
+  if (!p.emoji.length || Math.random() < p.patternRatio) return pick(PATTERN_KEYS);
+  return pick(p.emoji);
 }
 
-function shuffled(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-/* Themed scene: one coherent group, with intentional duplicates so the
+/* Themed scene: one coherent group with intentional duplicates so the
    same-glyph clustering force visibly groups them. */
 function buildThemedPool(n) {
-  const sp = STAGE_POOLS[STAGE];
-  const g = pick(sp.themes);
+  const p = contentPools();
+  const g = pick(p.themes);
   const keys = g === 'patterns' ? PATTERN_KEYS
-             : STAGE === 1 ? sp.emoji : GROUPS[g];
+             : STAGE === 1 && !SETFILTER ? p.emoji : GROUPS[g];
   const uniq = shuffled(keys).slice(0, Math.max(3, Math.ceil(n * 0.55)));
   const pool = [...uniq];
   while (pool.length < n) pool.push(pick(uniq));
@@ -455,8 +664,6 @@ function rasterize(key) {
   let cv = glyphCache.get(key);
   if (cv) return cv;
 
-  // Bounded cache: evict glyphs not on screen (keeps memory sane on
-  // memory-constrained devices).
   if (glyphCache.size >= GLYPH_CACHE_CAP) {
     const inUse = new Set(entities.map((e) => e.key));
     for (const k of glyphCache.keys()) {
@@ -475,14 +682,12 @@ function rasterize(key) {
   c.lineCap = 'round';
   c.lineJoin = 'round';
 
-  // Branch on the key itself (not the global flag) so any key renders.
   if (SHAPE_DRAWERS[key]) {
     SHAPE_DRAWERS[key](c, GLYPH_PX);
   } else {
     c.textAlign = 'center';
     c.font = `${GLYPH_PX * 0.7}px "Noto Emoji"`;
-    // Center by the real bounding box — Noto Emoji's font metrics don't
-    // match its actual glyph height and clip the top otherwise.
+    // Center by the real bounding box — Noto Emoji's metrics clip otherwise.
     const m = c.measureText(key);
     const a = m.actualBoundingBoxAscent || GLYPH_PX * 0.35;
     const d = m.actualBoundingBoxDescent || 0;
@@ -492,8 +697,8 @@ function rasterize(key) {
   return cv;
 }
 
-/* Google Fonts lazy-loads by unicode-range, so we must request the exact
-   characters we need. Race a timeout so a dead network can never hang boot. */
+/* Google Fonts lazy-loads by unicode-range — request the exact characters,
+   raced against a timeout so a dead network can never hang boot. */
 function loadFont() {
   if (!(document.fonts && document.fonts.load)) return Promise.resolve();
   const load = (async () => {
@@ -511,8 +716,11 @@ function fontAvailable() {
 const stage    = document.getElementById('stage');
 const canvas   = document.getElementById('c');
 const ctx      = canvas.getContext('2d', { alpha: false });
-const pillWrap = document.getElementById('pills');
+const chromeEl = document.getElementById('chrome');
 const bootEl   = document.getElementById('boot');
+const panelEl  = document.getElementById('panel');
+const helpEl   = document.getElementById('help');
+const toastEl  = document.getElementById('toast');
 
 /* ---------- viewport ---------- */
 let DPR = 1, W = 0, H = 0;
@@ -527,8 +735,6 @@ function resize() {
   canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-  // Keep the scene coherent across rotation/resize: scale positions
-  // proportionally and re-derive glyph sizes for the new viewport.
   if (oldW && oldH && (oldW !== W || oldH !== H)) {
     for (const e of entities) {
       e.x = e.x * W / oldW;
@@ -540,17 +746,14 @@ function resize() {
 window.addEventListener('resize', resize);
 
 /* =========================================================
-   PHYSICS — bespoke circle engine
-   Replaces the Matter.js CDN dependency (First Principles
-   §6/§10): a CDN failure on first load meant a permanent
-   black screen, and this app only ever needed zero-gravity
-   circles with soft elastic collisions. Constants are kept
-   Matter-compatible: velocity is px per 16.67 ms step, an
-   applied force F produces Δv = F/m · 16.67² per step, and
-   air friction multiplies velocity by (1 − 0.012) per step.
+   PHYSICS — bespoke zero-gravity circle engine. Velocity is
+   px per 16.67 ms step; an applied force F yields
+   Δv = F/m · 16.67² per step; air friction multiplies
+   velocity by (1 − 0.012) per step.
    ========================================================= */
-const FORCE_SCALE  = 277.8;   // 16.67² — Matter-equivalent force → Δv
+const FORCE_SCALE  = 277.8;
 const AIR_FRICTION = 0.012;
+const VMAX = 5;   // hard cap — steering/taps can never fling a glyph
 
 function collideCircles(a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -561,8 +764,7 @@ function collideCircles(a, b) {
   const nx = dx / d, ny = dy / d;
   const invA = 1 / a.m, invB = 1 / b.m, invSum = invA + invB;
 
-  // Soft positional correction (40%/frame) keeps the squishy mobile feel.
-  const corr = (minD - d) * 0.4 / invSum;
+  const corr = (minD - d) * 0.4 / invSum;   // soft positional correction
   a.x -= nx * corr * invA;  a.y -= ny * corr * invA;
   b.x += nx * corr * invB;  b.y += ny * corr * invB;
 
@@ -573,12 +775,10 @@ function collideCircles(a, b) {
   b.vx += j * invB * nx;  b.vy += j * invB * ny;
 }
 
-const VMAX = 5;  // px/step hard cap — steering/taps can never fling a glyph
-
 function physicsStep(delta) {
   for (const b of entities) {
     // Scripted bodies (the pursuit sweeper) follow a path, not forces —
-    // but they still rotate (OLED §3).
+    // but they still rotate (OLED safety).
     if (b.scripted) { b.angle += b.omega * delta; b.fx = 0; b.fy = 0; continue; }
     b.vx += (b.fx / b.m) * FORCE_SCALE * delta;
     b.vy += (b.fy / b.m) * FORCE_SCALE * delta;
@@ -593,7 +793,7 @@ function physicsStep(delta) {
   }
   for (let i = 0; i < entities.length; i++) {
     const a = entities[i];
-    if (a.life.state === 'out' || a.scripted) continue;  // dying/scripted pass through
+    if (a.life.state === 'out' || a.scripted) continue;
     for (let j = i + 1; j < entities.length; j++) {
       const b = entities[j];
       if (b.life.state === 'out' || b.scripted) continue;
@@ -607,24 +807,52 @@ function applyForce(b, fx, fy) { b.fx += fx; b.fy += fy; }
    ENTITIES + SCENE
    ========================================================= */
 let entities = [];
-let pendingSpawns = [];        // timestamps of staggered future spawns
-let modeKey = 'float';
+let pendingSpawns = [];
+let modeKey = CONFIG.mode || (CONFIG.rm ? 'calm' : 'float');
 let lastInteract = performance.now();
-let paused = false, pausedAt = 0;
+let paused = false, pausedAt = 0, pausedReason = null;
 let nextSceneRefresh = performance.now() + rand(SCENE_REFRESH_MIN_MS, SCENE_REFRESH_MAX_MS);
+let rotationCount = 0;
+let sessionStart = performance.now();
+let windEnergy = 1;
+let lastWindKill = 0;
 
-/* Density-scale the glyph count for small screens (28 full-size glyphs on a
-   phone is a wall of white); large screens always get the full count. */
+/* Adaptive density guard: rolling frame-time window; p95 > 24 ms steps the
+   population down 20 % (fade-outs, no popping); recovers a step after 30 s
+   of p95 ≤ 12 ms. */
+const perf = { dts: [], densityMul: 1, lastAdjust: 0, goodSince: null, RECOVER_MS: 30000 };
+function perfEval(now, force) {
+  if (perf.dts.length < 120) return;
+  if (!force && now - perf.lastAdjust < 5000) return;
+  const s = [...perf.dts].sort((a, b) => a - b);
+  const p95 = s[Math.min(s.length - 1, Math.floor(s.length * 0.95))];
+  if (p95 > 24 && perf.densityMul > 0.41) {
+    perf.densityMul = Math.max(0.4, perf.densityMul * 0.8);
+    perf.lastAdjust = now; perf.goodSince = null; perf.dts.length = 0;
+    reconcilePopulation();
+  } else if (p95 <= 12) {
+    if (perf.goodSince == null) perf.goodSince = now;
+    else if (now - perf.goodSince >= perf.RECOVER_MS && perf.densityMul < 1) {
+      perf.densityMul = Math.min(1, perf.densityMul / 0.8);
+      perf.lastAdjust = now; perf.goodSince = now; perf.dts.length = 0;
+      reconcilePopulation();
+    }
+  } else {
+    perf.goodSince = null;
+  }
+}
+
+/* Density scales with viewport area (a phone isn't a wall of white) and
+   with the perf guard; floor 8 (or the stage cap if lower). */
 function sceneCount(mode) {
   const areaScale = Math.sqrt((W * H) / (1920 * 1080));
-  return Math.max(8, Math.min(mode.count, Math.round(mode.count * areaScale)));
+  const raw = Math.round(mode.count * areaScale * perf.densityMul);
+  return Math.max(Math.min(8, mode.count), Math.min(mode.count, raw));
 }
 
 function setEntitySize(e) {
   e.r  = Math.max(40, e.sizeBase * Math.min(W, H) / 900);
-  // Physics circle slightly smaller than the visual radius so shapes drift
-  // close and softly overlap — floating-mobile feel, not rigid bumping.
-  e.rc = e.r * 0.82;
+  e.rc = e.r * 0.82;   // physics circle slightly smaller → soft overlap
   e.m  = 0.001 * Math.PI * e.rc * e.rc;
 }
 
@@ -632,19 +860,17 @@ function spawnEntity(mode) {
   const now = performance.now();
   const e = {
     key: pickKey(),
-    // Stage 1: fewer but ≥1.5× larger targets; stage 3 allows smaller ones.
     sizeBase: STAGE === 1 ? rand(85, 150) : STAGE === 3 ? rand(45, 105) : rand(50, 105),
     x: 0, y: 0, vx: 0, vy: 0,
     angle: rand(0, TAU),
     omega: rand(-0.012, 0.012) * mode.rotSpeed,
     e: mode.restitution,
     fx: 0, fy: 0,
-    phase: rand(0, TAU),            // breathing offset
+    phase: rand(0, TAU),
     life: { state: 'in', t0: now },
   };
   setEntitySize(e);
 
-  // try a few placements to avoid overlap with living glyphs
   let tries = 0, ok = false;
   do {
     e.x = rand(e.r + 16, Math.max(e.r + 17, W - e.r - 16));
@@ -664,7 +890,10 @@ function killEntity(e, now) {
   e.life = { state: 'out', t0: now };
 }
 
-/* Fade/scale factor for a glyph's birth and death animations. */
+function aliveEntities() {
+  return entities.filter((e) => e.life.state !== 'out' && !e.scripted);
+}
+
 function lifePresence(e, now) {
   if (e.life.state === 'in') {
     const p = Math.min(1, (now - e.life.t0) / LIFE_IN_MS);
@@ -680,12 +909,22 @@ function lifePresence(e, now) {
   return { alpha: 1, scale: 1, dead: false };
 }
 
+/* Gently converge the living population on the current target (used by
+   mode changes, the perf guard, and panel-driven stage/set changes). */
+function reconcilePopulation() {
+  const now = performance.now();
+  const target = sceneCount(modeCfg());
+  pendingSpawns.length = 0;
+  const alive = aliveEntities();
+  let n = alive.length;
+  while (n > target) killEntity(alive[--n], now);
+  for (let i = 0; n < target; n++, i++) pendingSpawns.push(now + 150 + i * 90);
+}
+
 /* ---- scene rotation orchestration ----
-   A rotation is usually a fresh float scene — ~40 % themed (one coherent
-   group), ~30 % settling into a formation (never twice in a row) — and
-   every 3rd–5th rotation becomes a pursuit interlude instead (2nd–3rd in
-   stage 1, where tracking practice matters most). `R` forces a plain
-   fully-random scene. */
+   Usually a fresh float scene — ~40 % themed, ~30 % formation (never twice
+   in a row) — and every 3rd–5th rotation a pursuit interlude (2nd–3rd in
+   stage 1). `R` forces a plain fully-random scene. */
 let rotationsSincePursuit = 0;
 let lastWasFormation = false;
 
@@ -695,20 +934,20 @@ function pursuitInterval() {
 }
 let nextPursuitAt = pursuitInterval();
 
-/* Fade the old set out, stagger the new set in. */
 function buildScene(opts = {}) {
   const now = performance.now();
   cancelFormation();
   for (const e of entities) if (e.life.state !== 'out') killEntity(e, now);
   pendingSpawns.length = 0;
   spawnPool.length = 0;
+  rotationCount++;
   const n = sceneCount(modeCfg());
   if (!opts.random && !usingFallback && Math.random() < 0.4) {
     spawnPool.push(...buildThemedPool(n));
   }
   for (let i = 0; i < n; i++) pendingSpawns.push(now + 350 + i * 70);
   if (!opts.random && !lastWasFormation && Math.random() < 0.3) {
-    startFormation(now + 2500);   // let the scene fade in first
+    startFormation(now + 2500);
     lastWasFormation = true;
   } else {
     lastWasFormation = false;
@@ -725,13 +964,10 @@ function refreshScene(opts = {}) {
 }
 
 /* =========================================================
-   PURSUIT INTERLUDES — smooth-pursuit tracking practice,
-   the one visual exercise pediatric guidance names for this
-   age. The scene clears to a single large glyph sweeping
-   edge-to-edge along a shallow arc in 8–14 s (direction
-   alternates each time). Scripted, not physics-driven, but
-   it rotates and breathes throughout (OLED §3). Any tap or
-   key cancels it and restores a normal scene.
+   PURSUIT INTERLUDES — smooth-pursuit tracking practice.
+   One glyph ≥ 2× normal size sweeps edge-to-edge along a
+   shallow arc in 8–14 s. Scripted, but rotates and breathes
+   throughout. Any tap or key cancels it.
    ========================================================= */
 let pursuit = null;
 let sweepDir = 1;
@@ -746,7 +982,7 @@ function startPursuit() {
   const mode = modeCfg();
   const e = {
     key: pickKey(),
-    sizeBase: rand(170, 220),   // ≥ 2× a normal glyph
+    sizeBase: rand(170, 220),
     x: 0, y: 0, vx: 0, vy: 0,
     angle: rand(0, TAU),
     omega: (Math.random() < 0.5 ? -1 : 1) * Math.max(mode.minOmega * 1.5, 0.0025),
@@ -759,8 +995,8 @@ function startPursuit() {
   pursuit = {
     e,
     t0: now,
-    dur: rand(8000, 14000),     // full-width traverse — slow enough for
-    dir: sweepDir,              // immature pursuit, scaled by viewport
+    dur: rand(8000, 14000),
+    dir: sweepDir,
     arc: (Math.random() < 0.5 ? -1 : 1) * H * rand(0.08, 0.15),
   };
   positionSweeper(0);
@@ -768,7 +1004,7 @@ function startPursuit() {
   entities.push(e);
   rotationsSincePursuit = 0;
   nextPursuitAt = pursuitInterval();
-  nextSceneRefresh = Infinity;  // no rotation mid-sweep
+  nextSceneRefresh = Infinity;   // no rotation mid-sweep
 }
 
 function positionSweeper(p) {
@@ -779,14 +1015,12 @@ function positionSweeper(p) {
   e.y = H / 2 + Math.sin(p * Math.PI) * arc;
 }
 
-/* Hand the sweeper back to the physics engine (so its fade-out keeps
-   moving along its path) and bring a normal scene back. */
 function cancelPursuit(rebuild = true) {
   if (!pursuit) return;
   const { e, dir, dur } = pursuit;
   const now = performance.now();
   e.scripted = false;
-  e.vx = dir * ((W + 2 * e.r) / dur) * (1000 / 60);  // path speed in px/step
+  e.vx = dir * ((W + 2 * e.r) / dur) * (1000 / 60);
   killEntity(e, now);
   pursuit = null;
   if (rebuild) buildScene();
@@ -794,17 +1028,16 @@ function cancelPursuit(rebuild = true) {
 }
 
 /* =========================================================
-   FORMATIONS — occasional structured arrangements (orbit /
-   parade / mirror) held 20–30 s, then dissolved. Implemented
-   as steering forces layered on the engine — never position
-   overrides — so collisions, taps, drags, and the perpetual-
-   motion floor stay authoritative (§3, §6).
+   FORMATIONS — orbit / parade / mirror / wave, held 20–30 s.
+   Steering forces layered on the engine, never position
+   overrides — collisions, taps, drags, and the perpetual-
+   motion floor stay authoritative.
    ========================================================= */
 let formation = null;
 
 function startFormation(at) {
   formation = {
-    type: pick(['orbit', 'parade', 'mirror']),
+    type: pick(['orbit', 'parade', 'mirror', 'wave']),
     t0: at,
     until: at + rand(20000, 30000),
     seed: rand(0, TAU),
@@ -812,9 +1045,6 @@ function startFormation(at) {
 }
 function cancelFormation() { formation = null; }
 
-/* Steer by velocity error: nudge the glyph's velocity toward "approach
-   the target at up to maxV" — 10 %/step correction, gentle enough that
-   collisions and parent drags read through it. */
 function steer(e, dx, dy, maxV) {
   const d = Math.hypot(dx, dy) || 1;
   const v = Math.min(maxV, d * 0.02);
@@ -825,18 +1055,16 @@ function steer(e, dx, dy, maxV) {
 function formationStep(now) {
   if (!formation || now < formation.t0) return;
   if (now > formation.until) { formation = null; return; }
-  const alive = entities.filter((e) => e.life.state !== 'out' && !e.scripted);
+  const alive = aliveEntities();
   if (alive.length < 4) return;
   const t = now - formation.t0;
   const maxV = modeCfg().speed * 1.6;
   const { type, seed } = formation;
 
   if (type === 'orbit') {
-    // circling a slowly wandering centre — the overhead-mobile feel
     const cx = W / 2 + Math.sin(t * 0.00006 + seed) * W * 0.06;
     const cy = H / 2 + Math.cos(t * 0.00005 + seed) * H * 0.06;
     const R = Math.min(W, H) * 0.30;
-    // two concentric rings (alternating) so a full scene doesn't crowd one
     const inner = alive.filter((_, i) => i % 2 === 0);
     const outer = alive.filter((_, i) => i % 2 === 1);
     inner.forEach((e, i) => {
@@ -844,20 +1072,28 @@ function formationStep(now) {
       steer(e, cx + Math.cos(a) * R * 0.55 - e.x, cy + Math.sin(a) * R * 0.55 - e.y, maxV);
     });
     outer.forEach((e, i) => {
-      const a = -seed - i * TAU / outer.length - t * 0.00022;  // counter-rotating
+      const a = -seed - i * TAU / outer.length - t * 0.00022;
       steer(e, cx + Math.cos(a) * R * 1.15 - e.x, cy + Math.sin(a) * R * 1.15 - e.y, maxV);
     });
   } else if (type === 'parade') {
-    // single file crossing the screen, wrapping toroidally
     const margin = 160, span = W + margin * 2;
     const spacing = span / alive.length;
     alive.forEach((e, i) => {
       const tx = ((t * 0.08 + i * spacing) % span) - margin;
       const ty = H / 2 + Math.sin(tx * 0.004 + seed) * H * 0.08;
       let dx = tx - e.x;
-      if (dx > span / 2) dx -= span;        // steer the short way around
+      if (dx > span / 2) dx -= span;
       else if (dx < -span / 2) dx += span;
       steer(e, dx, ty - e.y, maxV);
+    });
+  } else if (type === 'wave') {
+    // a bobbing line with a traveling ripple (new)
+    const span = W + 240;
+    const spacing = span / alive.length;
+    alive.forEach((e, i) => {
+      const tx = (i + 0.5) * spacing - 120;
+      const ty = H / 2 + Math.sin(i * 0.9 + t * 0.0012 + seed) * H * 0.14;
+      steer(e, tx - e.x, ty - e.y, maxV);
     });
   } else {
     // mirror: every second glyph shadows its pair across the vertical axis
@@ -868,20 +1104,21 @@ function formationStep(now) {
   }
 }
 
+/* =========================================================
+   MODES
+   ========================================================= */
 function applyMode(name) {
   if (!MODES[name]) return;
   cancelPursuit(false);
   modeKey = name;
   const mode = modeCfg();
-  const now = performance.now();
 
-  pillWrap.querySelectorAll('.pill').forEach((p) => {
+  chromeEl.querySelectorAll('.pill[data-mode]').forEach((p) => {
     p.classList.toggle('active', p.dataset.mode === name);
   });
 
   // Re-velocity living glyphs to the new mode's energy (no rebuild).
-  const alive = entities.filter((e) => e.life.state !== 'out');
-  for (const e of alive) {
+  for (const e of aliveEntities()) {
     const cur = Math.hypot(e.vx, e.vy) || 0.001;
     const want = (0.4 + Math.random() * 0.6) * mode.speed;
     e.vx = (e.vx / cur) * want;
@@ -889,20 +1126,30 @@ function applyMode(name) {
     e.omega = rand(-0.012, 0.012) * mode.rotSpeed;
     e.e = mode.restitution;
   }
-
-  // Gently adjust the population to the new target.
-  pendingSpawns.length = 0;
-  const target = sceneCount(mode);
-  let n = alive.length;
-  while (n > target) killEntity(alive[--n], now);
-  for (let i = 0; n < target; n++, i++) pendingSpawns.push(now + 150 + i * 70);
-
+  reconcilePopulation();
   bumpInteract();
 }
 
+/* user-initiated mode change: apply + keep the URL current */
+function setMode(name) {
+  applyMode(name);
+  setParam('mode', name === 'float' ? null : name);
+}
+
 /* =========================================================
-   WAKE LOCK — keeps tablets awake while playing; released on
-   auto-pause so the device can sleep once the session ends.
+   URL writer — history.replaceState only; never storage.
+   ========================================================= */
+function setParam(k, v) {
+  try {
+    const u = new URL(location.href);
+    if (v == null || v === '') u.searchParams.delete(k);
+    else u.searchParams.set(k, v);
+    history.replaceState(null, '', u);
+  } catch (_) {}
+}
+
+/* =========================================================
+   WAKE LOCK
    ========================================================= */
 let wakeLock = null;
 async function acquireWakeLock() {
@@ -917,33 +1164,64 @@ function releaseWakeLock() {
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
-    lastT = performance.now();   // avoid a dt spike after a background stint
+    lastT = performance.now();
     acquireWakeLock();
   }
 });
+
+/* =========================================================
+   PAUSE / WAKE — two kinds of pause:
+   - idle (10 min without input): any input wakes it
+   - session (hard limit reached): only a deliberate ≥ 2 s
+     hold wakes it, starting a fresh session window
+   ========================================================= */
+function enterPause(reason, now) {
+  paused = true;
+  pausedReason = reason;
+  pausedAt = now;
+  stage.classList.add('paused');
+  releaseWakeLock();
+  hideChromeNow();
+  closePanel();
+  closeHelp();
+}
+
+function wake(fresh) {
+  paused = false;
+  pausedReason = null;
+  stage.classList.remove('paused');
+  lastInteract = performance.now();
+  nextSceneRefresh = performance.now() + rand(SCENE_REFRESH_MIN_MS, SCENE_REFRESH_MAX_MS);
+  if (fresh) {
+    sessionStart = performance.now();
+    windEnergy = 1;
+    buildScene({});
+  }
+  acquireWakeLock();
+  startLoop();
+}
 
 /* =========================================================
    INPUT
    ========================================================= */
 let chromeTimer = null;
 function showChrome(ms = 3000) {
-  pillWrap.classList.add('visible');
+  if (LOCKED) return;
+  chromeEl.classList.add('visible');
   stage.classList.remove('chrome-hidden');
   clearTimeout(chromeTimer);
-  chromeTimer = setTimeout(() => {
-    pillWrap.classList.remove('visible');
-    stage.classList.add('chrome-hidden');
-  }, ms);
+  chromeTimer = setTimeout(hideChromeNow, ms);
+}
+function hideChromeNow() {
+  chromeEl.classList.remove('visible');
+  stage.classList.add('chrome-hidden');
+  clearTimeout(chromeTimer);
 }
 
 function bumpInteract() {
+  if (paused && pausedReason === 'session') return;   // baby-proof
   lastInteract = performance.now();
-  if (paused) {
-    paused = false;
-    stage.classList.remove('paused');
-    nextSceneRefresh = lastInteract + rand(SCENE_REFRESH_MIN_MS, SCENE_REFRESH_MAX_MS);
-    acquireWakeLock();
-  }
+  if (paused) wake(false);
   showChrome();
   startLoop();
 }
@@ -962,32 +1240,49 @@ function spawnRipple(x, y) {
 let drag = null;
 let attractPoint = null;
 let cornerHoldTimer = null;
+let wakeHold = null;
+let keyHoldAt = null;
 
 stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.pill')) return;
+
+  // session-limit pause: only a deliberate 2 s motionless hold wakes it
+  if (paused && pausedReason === 'session') {
+    wakeHold = {
+      id: e.pointerId, x: e.clientX, y: e.clientY,
+      timer: setTimeout(() => { wakeHold = null; wake(true); showToast('FRESH SESSION'); }, WAKE_HOLD_MS),
+    };
+    return;
+  }
+
   bumpInteract();
-  cancelPursuit();   // a tap ends a pursuit interlude, scene returns
+  cancelPursuit();   // a tap ends a pursuit interlude
 
   const x = e.clientX, y = e.clientY;
   drag = { id: e.pointerId, lx: x, ly: y, ox: x, oy: y };
   attractPoint = { x, y, until: performance.now() + 1800 };
 
-  // long-press top-left corner cycles modes (hidden remote-friendly gesture)
+  // top-left corner hold: ~1 s cycles modes; 5 s lifts the child lock
   if (x < 100 && y < 100) {
     cornerHoldTimer = setTimeout(() => {
-      applyMode(MODE_ORDER[(MODE_ORDER.indexOf(modeKey) + 1) % MODE_ORDER.length]);
       cornerHoldTimer = null;
-    }, 900);
+      if (LOCKED) unlock();
+      else setMode(MODE_ORDER[(MODE_ORDER.indexOf(modeKey) + 1) % MODE_ORDER.length]);
+    }, LOCKED ? UNLOCK_HOLD_MS : CORNER_HOLD_MS);
   }
 
   spawnRipple(x, y);
 });
 
 stage.addEventListener('pointermove', (e) => {
+  if (wakeHold && e.pointerId === wakeHold.id &&
+      Math.hypot(e.clientX - wakeHold.x, e.clientY - wakeHold.y) > 30) {
+    clearTimeout(wakeHold.timer);
+    wakeHold = null;
+  }
   if (!drag || e.pointerId !== drag.id) return;
   showChrome();
 
-  // moving away from the corner cancels the long-press gesture
   if (cornerHoldTimer && Math.hypot(e.clientX - drag.ox, e.clientY - drag.oy) > 30) {
     clearTimeout(cornerHoldTimer);
     cornerHoldTimer = null;
@@ -1008,13 +1303,14 @@ stage.addEventListener('pointermove', (e) => {
 const endDrag = () => {
   drag = null;
   if (cornerHoldTimer) { clearTimeout(cornerHoldTimer); cornerHoldTimer = null; }
+  if (wakeHold) { clearTimeout(wakeHold.timer); wakeHold = null; }
 };
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
 stage.addEventListener('pointerleave', endDrag);
 
-/* Bare cursor movement (desktop mouse, pointer-style remotes) should also
-   reveal the pills and wake from pause — throttled so it stays cheap. */
+/* Bare cursor movement reveals the pills / wakes an idle pause — throttled.
+   It never wakes a session pause. */
 let lastMouseWake = 0;
 window.addEventListener('mousemove', () => {
   const now = performance.now();
@@ -1023,28 +1319,31 @@ window.addEventListener('mousemove', () => {
   bumpInteract();
 });
 
-/* Remote-control OK button (Enter) = a tap at screen centre; it must NOT
-   cycle modes, because OK is also how you wake the screen. */
 function centreTap() {
   attractPoint = { x: W / 2, y: H / 2, until: performance.now() + 1800 };
   spawnRipple(W / 2, H / 2);
 }
 
 window.addEventListener('keydown', (e) => {
-  bumpInteract();
-  cancelPursuit();   // any key ends a pursuit interlude
-  const k = e.key;
-  if (k === '1') { e.preventDefault(); return applyMode('calm'); }
-  if (k === '2') { e.preventDefault(); return applyMode('float'); }
-  if (k === '3') { e.preventDefault(); return applyMode('lively'); }
-  if (k === ' ' || k === 'm' || k === 'M') {
-    e.preventDefault();
-    return applyMode(MODE_ORDER[(MODE_ORDER.indexOf(modeKey) + 1) % MODE_ORDER.length]);
+  // session-limit pause: waking needs a key held ≥ 2 s (auto-repeat)
+  if (paused && pausedReason === 'session') {
+    const now = performance.now();
+    if (keyHoldAt == null) keyHoldAt = now;
+    else if (now - keyHoldAt >= WAKE_HOLD_MS) {
+      keyHoldAt = null;
+      wake(true);
+      showToast('FRESH SESSION');
+    }
+    return;
   }
-  if (k === 'r' || k === 'R') { e.preventDefault(); return refreshScene({ random: true }); }
+
+  bumpInteract();
+  cancelPursuit();
+  const k = e.key;
+
   if (k === 'Enter') { e.preventDefault(); return centreTap(); }
 
-  // arrow keys → global nudge (remote-control friendly)
+  // arrow keys → global nudge (always available, even locked)
   let dx = 0, dy = 0;
   if (k === 'ArrowLeft')  dx = -1;
   if (k === 'ArrowRight') dx =  1;
@@ -1057,27 +1356,185 @@ window.addEventListener('keydown', (e) => {
         (dx + rand(-0.3, 0.3)) * 0.0008 * ent.m,
         (dy + rand(-0.3, 0.3)) * 0.0008 * ent.m);
     }
+    return;
   }
+
+  if (LOCKED) return;   // everything below changes configuration
+
+  if (k === 'Escape') { closePanel(); closeHelp(); return; }
+  if (k === '1') { e.preventDefault(); return setMode('calm'); }
+  if (k === '2') { e.preventDefault(); return setMode('float'); }
+  if (k === '3') { e.preventDefault(); return setMode('lively'); }
+  if (k === ' ' || k === 'm' || k === 'M') {
+    e.preventDefault();
+    return setMode(MODE_ORDER[(MODE_ORDER.indexOf(modeKey) + 1) % MODE_ORDER.length]);
+  }
+  if (k === 'r' || k === 'R') { e.preventDefault(); return refreshScene({ random: true }); }
+  if (k === 'p' || k === 'P') { e.preventDefault(); return togglePanel(); }
+  if (k === 'h' || k === 'H' || k === '?') { e.preventDefault(); return toggleHelp(); }
 });
 
-pillWrap.querySelectorAll('.pill').forEach((p) => {
+window.addEventListener('keyup', () => { keyHoldAt = null; });
+
+chromeEl.querySelectorAll('.pill[data-mode]').forEach((p) => {
   p.addEventListener('click', (e) => {
     e.stopPropagation();
-    applyMode(p.dataset.mode);
+    setMode(p.dataset.mode);
   });
+});
+document.getElementById('gearBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openPanel();
 });
 
 /* =========================================================
-   MAIN LOOP — stops entirely while auto-paused (no wasted
-   battery/GPU drawing an invisible canvas) and restarts on
-   any input.
+   TOAST
+   ========================================================= */
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+/* =========================================================
+   PARENT PANEL — a URL editor with buttons. Every change
+   applies live and rewrites the address bar; nothing is
+   stored. Auto-closes after 25 s (OLED).
+   ========================================================= */
+let panelTimer = null;
+function armPanelTimer() {
+  clearTimeout(panelTimer);
+  panelTimer = setTimeout(closePanel, 25000);
+}
+
+function syncSegs() {
+  const cur = {
+    mode: modeKey,
+    stage: String(STAGE),
+    set: SETFILTER || '',
+    session: sessionMin != null ? String(sessionMin) : '',
+    dim: DIM ? '1' : '',
+  };
+  panelEl.querySelectorAll('.seg').forEach((s) => {
+    const k = s.dataset.k;
+    s.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.v === cur[k]);
+    });
+  });
+}
+
+function openPanel() {
+  if (LOCKED) return;
+  closeHelp();
+  syncSegs();
+  panelEl.classList.add('open');
+  armPanelTimer();
+  bumpInteract();
+}
+function closePanel() {
+  panelEl.classList.remove('open');
+  clearTimeout(panelTimer);
+}
+function togglePanel() {
+  panelEl.classList.contains('open') ? closePanel() : openPanel();
+}
+
+function applySetting(k, v) {
+  if (k === 'mode') {
+    setMode(v);
+  } else if (k === 'stage') {
+    STAGE = +v;
+    setParam('stage', v === '2' ? null : v);
+    buildScene({});
+  } else if (k === 'set') {
+    SETFILTER = v || null;
+    setParam('set', v || null);
+    buildScene({});
+  } else if (k === 'session') {
+    sessionMin = v ? +v : null;
+    sessionStart = performance.now();
+    windEnergy = 1;
+    setParam('session', v || null);
+  } else if (k === 'dim') {
+    DIM = v === '1';
+    setParam('dim', v || null);
+  }
+}
+
+function engageLock() {
+  LOCKED = true;
+  setParam('lock', '1');
+  closePanel();
+  closeHelp();
+  hideChromeNow();
+  showToast('LOCKED — HOLD TOP-LEFT CORNER 5 S TO UNLOCK');
+}
+function unlock() {
+  LOCKED = false;
+  setParam('lock', null);
+  showToast('UNLOCKED');
+  showChrome();
+}
+
+panelEl.addEventListener('click', (e) => {
+  armPanelTimer();
+  if (e.target === panelEl) return closePanel();   // backdrop tap
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'panelX') return closePanel();
+  if (b.id === 'copyBtn') {
+    const url = location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url)
+        .then(() => showToast('LINK COPIED'))
+        .catch(() => showToast('COPY BLOCKED — USE THE ADDRESS BAR'));
+    } else {
+      showToast('COPY BLOCKED — USE THE ADDRESS BAR');
+    }
+    return;
+  }
+  if (b.id === 'lockBtn') return engageLock();
+  const seg = b.closest('.seg');
+  if (!seg) return;
+  applySetting(seg.dataset.k, b.dataset.v);
+  syncSegs();
+});
+
+/* =========================================================
+   HELP CARD
+   ========================================================= */
+let helpTimer = null;
+function openHelp() {
+  if (LOCKED) return;
+  closePanel();
+  helpEl.classList.add('open');
+  clearTimeout(helpTimer);
+  helpTimer = setTimeout(closeHelp, 12000);
+}
+function closeHelp() {
+  helpEl.classList.remove('open');
+  clearTimeout(helpTimer);
+}
+function toggleHelp() {
+  helpEl.classList.contains('open') ? closeHelp() : openHelp();
+}
+helpEl.addEventListener('click', () => closeHelp());
+document.getElementById('helpX').addEventListener('click', (e) => {
+  e.stopPropagation();
+  closeHelp();
+});
+
+/* =========================================================
+   MAIN LOOP — stops entirely while paused; restarts on wake.
    ========================================================= */
 let running = false;
 let booted = false;
 let lastT = performance.now();
 
 function startLoop() {
-  if (running || !booted) return;
+  if (running || !booted || paused) return;
   running = true;
   lastT = performance.now();
   requestAnimationFrame(frame);
@@ -1086,10 +1543,16 @@ function startLoop() {
 function frame(now) {
   if (!running) return;
   const dt = Math.min(33, now - lastT) || 16.7;
+  const dtRaw = now - lastT;
   lastT = now;
-  const delta = clampNum(dt / (1000 / 60), 0.25, 2);  // 0.25 keeps 120–240 Hz displays true-speed
+  const delta = clampNum(dt / (1000 / 60), 0.25, 2);
 
-  // staggered spawns (max 4/frame so a backlog never bursts in at once)
+  // adaptive density guard
+  perf.dts.push(Math.min(100, dtRaw || 16.7));
+  if (perf.dts.length > 300) perf.dts.shift();
+  perfEval(now, false);
+
+  // staggered spawns (max 4/frame)
   let spawned = 0;
   while (pendingSpawns.length && pendingSpawns[0] <= now && spawned < 4) {
     pendingSpawns.shift();
@@ -1097,7 +1560,7 @@ function frame(now) {
     spawned++;
   }
 
-  // tap-attract pull (gentle)
+  // tap-attract pull
   if (attractPoint && now < attractPoint.until) {
     for (const e of entities) {
       const dx = attractPoint.x - e.x;
@@ -1109,7 +1572,7 @@ function frame(now) {
     }
   }
 
-  // light same-glyph attraction (mobile-like clustering)
+  // same-glyph clustering (mobile feel)
   for (let i = 0; i < entities.length; i++) {
     const a = entities[i];
     if (a.life.state === 'out') continue;
@@ -1125,34 +1588,55 @@ function frame(now) {
     }
   }
 
-  // formation steering (orbit / parade / mirror) — plain forces, so it
-  // composes with everything above and below
   formationStep(now);
-
   physicsStep(delta);
 
-  // pursuit sweeper follows its scripted path (position is time-based,
-  // so speed stays in the intended band regardless of frame rate)
+  // pursuit sweeper follows its scripted, time-based path
   if (pursuit) {
     const p = (now - pursuit.t0) / pursuit.dur;
-    if (p >= 1) cancelPursuit();          // traverse done — normal scene returns
+    if (p >= 1) cancelPursuit();
     else positionSweeper(Math.max(0, p));
   }
 
-  // OLED-safety: perpetual-motion floor. Any glyph below the mode's
-  // minSpeed/minOmega is re-energized so nothing ever sits still.
-  // (Scripted bodies move by path and rotate in physicsStep.)
+  // hard session limit + wind-down (last 60 s: thin + slow)
   const mc = modeCfg();
+  if (sessionMin != null && !paused) {
+    const sMs = sessionMin * 60000;
+    const el = now - sessionStart;
+    if (el >= sMs) {
+      enterPause('session', now);
+    } else {
+      const windMs = Math.min(WIND_MAX_MS, sMs / 2);
+      const remain = sMs - el;
+      if (remain < windMs) {
+        const w = remain / windMs;
+        windEnergy = 0.35 + 0.65 * w;
+        const desired = Math.max(3, Math.round(sceneCount(mc) * windEnergy));
+        const alive = aliveEntities();
+        if (alive.length > desired && now - lastWindKill > 700) {
+          killEntity(pick(alive), now);
+          lastWindKill = now;
+        }
+        const damp = 1 - 0.008 * (1 - windEnergy);
+        for (const e of entities) if (!e.scripted) { e.vx *= damp; e.vy *= damp; }
+      } else {
+        windEnergy = 1;
+      }
+    }
+  }
+
+  // OLED-safety: perpetual-motion floor (wind-down lowers, never zeroes it)
+  const floorV = mc.minSpeed * windEnergy;
   for (const e of entities) {
     if (e.scripted) continue;
     const sp = Math.hypot(e.vx, e.vy);
-    if (sp < mc.minSpeed) {
+    if (sp < floorV) {
       if (sp < 0.001) {
         const a = Math.random() * TAU;
-        e.vx = Math.cos(a) * mc.minSpeed;
-        e.vy = Math.sin(a) * mc.minSpeed;
+        e.vx = Math.cos(a) * floorV;
+        e.vy = Math.sin(a) * floorV;
       } else {
-        const k = mc.minSpeed / sp;
+        const k = floorV / sp;
         e.vx *= k; e.vy *= k;
       }
     }
@@ -1162,29 +1646,26 @@ function frame(now) {
     }
   }
 
-  // toroidal wrap — drift off one edge, reappear from the opposite
+  // toroidal wrap
   for (const e of entities) {
-    if (e.scripted) continue;             // the sweeper exits by design
+    if (e.scripted) continue;
     if (e.x < -e.r)          e.x = W + e.r;
     else if (e.x > W + e.r)  e.x = -e.r;
     if (e.y < -e.r)          e.y = H + e.r;
     else if (e.y > H + e.r)  e.y = -e.r;
   }
 
-  // auto-pause after idle; loop fully stops once the fade completes
+  // idle auto-pause
   if (!paused && now - lastInteract > AUTO_PAUSE_MS) {
-    paused = true;
-    pausedAt = now;
-    stage.classList.add('paused');
-    releaseWakeLock();
+    enterPause('idle', now);
   }
   if (paused && now - pausedAt > PAUSE_FADE_MS + 400) {
     running = false;
     return;
   }
 
-  // scene rotation every 60–90 s (skips while paused)
-  if (!paused && now > nextSceneRefresh) refreshScene();
+  // scene rotation (skipped while paused or winding down)
+  if (!paused && windEnergy === 1 && now > nextSceneRefresh) refreshScene();
 
   // render
   ctx.fillStyle = '#000';
@@ -1204,19 +1685,84 @@ function frame(now) {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+  // Night dim: one black pass over the composited frame, so overlapping
+  // glyphs can never stack past the dim ceiling.
+  if (DIM) {
+    ctx.globalAlpha = 1 - DIM_ALPHA;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
   if (anyDead) entities = entities.filter((e) => !e._dead);
 
   requestAnimationFrame(frame);
 }
 
 /* =========================================================
+   DEBUG / TEST API — introspection only; stores nothing,
+   transmits nothing, inert unless queried. (Principles §11.)
+   ========================================================= */
+window.__bg = {
+  version: '2.0.0',
+  booted: false,
+  config: CONFIG,
+  get mode() { return modeKey; },
+  get stage() { return STAGE; },
+  get setFilter() { return SETFILTER; },
+  get dim() { return DIM; },
+  get locked() { return LOCKED; },
+  get sessionMin() { return sessionMin; },
+  get entities() { return entities; },
+  alive: aliveEntities,
+  get running() { return running; },
+  get paused() { return paused; },
+  get pausedReason() { return pausedReason; },
+  get pursuit() { return pursuit; },
+  get formation() { return formation; },
+  get usingFallback() { return usingFallback; },
+  get rotations() { return rotationCount; },
+  get target() { return sceneCount(modeCfg()); },
+  get densityMul() { return perf.densityMul; },
+  get windEnergy() { return windEnergy; },
+  groups: GROUPS,
+  patternKeys: PATTERN_KEYS,
+  shapeKeys: SHAPE_KEYS,
+  modeCfg,
+  errors,
+  _test: {
+    forceIdle() { lastInteract = performance.now() - AUTO_PAUSE_MS - 1500; },
+    forcePursuit() { startPursuit(); },
+    forceFormation(t) {
+      formation = { type: t, t0: performance.now(), until: performance.now() + 25000, seed: rand(0, TAU) };
+    },
+    rotate(opts) { refreshScene(opts || {}); },
+    feedFrames(ms, n) {
+      for (let i = 0; i < n; i++) perf.dts.push(ms);
+      perf.lastAdjust = 0;
+      perfEval(performance.now(), true);
+    },
+    sessionRemaining() {
+      return sessionMin != null ? sessionMin * 60000 - (performance.now() - sessionStart) : null;
+    },
+  },
+};
+
+/* =========================================================
    BOOT
    ========================================================= */
 (async function boot() {
   resize();
+  if (CONFIG.rm) stage.classList.add('rm');
 
-  try { await loadFont(); } catch (_) { /* offline first load */ }
-  usingFallback = !fontAvailable();
+  if (!CONFIG.nofont) {
+    try { await loadFont(); } catch (_) { /* offline first load */ }
+  }
+  usingFallback = CONFIG.nofont || !fontAvailable();
+
+  // seed pill state from config
+  chromeEl.querySelectorAll('.pill[data-mode]').forEach((p) => {
+    p.classList.toggle('active', p.dataset.mode === modeKey);
+  });
 
   // stagger the opening scene in over ~2 s
   const now = performance.now();
@@ -1224,28 +1770,33 @@ function frame(now) {
   for (let i = 0; i < n; i++) pendingSpawns.push(now + 150 + i * 70);
 
   booted = true;
+  window.__bg.booted = true;
   lastInteract = performance.now();
+  sessionStart = performance.now();
   startLoop();
   acquireWakeLock();
 
-  // dismiss the boot ring
   bootEl.classList.add('done');
   setTimeout(() => bootEl.remove(), 800);
 
-  // fullscreen on interaction; re-arms whenever fullscreen is exited
-  const tryFs = () => {
-    const el = document.documentElement;
-    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-  };
-  const armFullscreen = () => window.addEventListener('pointerdown', tryFs, { once: true });
-  armFullscreen();
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) armFullscreen();
-  });
+  // first-look hint: reveal the chrome briefly so the parent knows it exists
+  if (!LOCKED) showChrome(4500);
 
-  // offline support (real SW file — a blob: URL registration is rejected
-  // by every browser, which is why v1.0's offline mode never worked)
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // fullscreen on first interaction; re-arms when fullscreen is exited
+  if (!CONFIG.nofs && window === window.top) {
+    const tryFs = () => {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    };
+    const armFullscreen = () => window.addEventListener('pointerdown', tryFs, { once: true });
+    armFullscreen();
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) armFullscreen();
+    });
+  }
+
+  // offline support (top window only; tests run embedded)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window === window.top) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 })();

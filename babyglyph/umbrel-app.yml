@@ -3,7 +3,7 @@ id: babyglyph
 name: Babyglyph
 tagline: High-contrast floating glyphs for baby visual stimulation
 category: media
-version: "1.2.0"
+version: "2.0.0"
 port: 8101
 icon: https://raw.githubusercontent.com/arquiguru/umbrel-babyglyph/main/babyglyph/icon.svg
 description: >-
@@ -13,12 +13,18 @@ description: >-
   OLED-safe background, like a living mobile or a science-museum exhibit.
 
 
-  Three developmental stages cover the whole 0-6 month arc: add ?stage=1 to the
-  URL for newborns (few, huge, slow patterns and faces), the default for 2-4
-  months, or ?stage=3 for older babies (denser scenes). Scene rotations are
-  sometimes themed, sometimes settle into orbit / parade / mirror formations,
-  and every few rotations a single large glyph sweeps slowly across the screen
-  for visual-tracking practice.
+  Three developmental stages cover the whole 0-6 month arc: stage 1 for
+  newborns (few, huge, slow patterns and faces), the default for 2-4 months,
+  or stage 3 for older babies (denser scenes). Scene rotations are sometimes
+  themed, sometimes settle into orbit / parade / mirror / wave formations, and
+  every few rotations a single large glyph sweeps slowly across the screen for
+  visual-tracking practice.
+
+
+  A parent settings panel (the ... pill, or the P key) makes it all
+  discoverable: energy, stage, scene set, a hard session timer with a gentle
+  wind-down ending, night dim, child lock, and a copy-setup-link button. All
+  configuration lives in the URL — nothing is ever stored.
 
 
   It is a self-contained static web app served by Caddy. There is no login, no
@@ -38,13 +44,14 @@ submitter: arquiguru
 submission: ""
 dependencies: []
 releaseNotes: >-
-  v1.2 covers the full 0-6 month developmental arc: a new faces glyph group
-  (the strongest visual preference in young infants), six classic stimulation
-  patterns (checkerboard, stripes, arcs, spiral, polka grid, diamond) as
-  first-class content, three developmental stages selectable via ?stage=1|2|3,
-  smooth-pursuit tracking interludes, orbit / parade / mirror formations, and
-  themed scene rotations. The physics engine is now built in (the Matter.js
-  CDN dependency is gone), and the app works offline after first load via a
-  service worker.
+  v2.0 is a complete rewrite focused on parents and trust. New: a parent
+  settings panel (the ... pill or the P key) with energy, developmental stage,
+  scene set, night dim and a copy-setup-link button; a hard session timer that
+  ends with a gentle wind-down and only wakes on a deliberate 2-second hold
+  (baby taps can't restart it); a child lock (hold the top-left corner 5
+  seconds to unlock); a help card on H. Also new: a wave formation, two extra
+  stimulation patterns, reduced-motion support, an adaptive performance guard
+  for older devices, and a zero-dependency acceptance test suite covering
+  every user flow (20/20 passing).
 path: ""
 defaultPassword: ""
